@@ -1,0 +1,133 @@
+version: "3.8"
+
+services:
+
+  # =========================
+  # Broker 1 - Votante
+  # =========================
+  kafka1:
+    image: angahez/kafka-broker
+    container_name: kafka1
+    hostname: kafka1
+    ports:
+      - "19092:19092"
+    environment:
+      KAFKA_CLUSTER_ID: kafka-lab-001
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER: "true"
+
+      KAFKA_INTERNAL_PORT: 9092
+      KAFKA_EXTERNAL_PORT: 19092
+      KAFKA_CONTROLLER_PORT: 9093
+
+      KAFKA_HOST_INTERNAL: kafka1
+      KAFKA_HOST_EXTERNAL: localhost
+
+      KAFKA_QUORUM_VOTERS: "1@kafka1:9093,2@kafka2:9093,3@kafka3:9093"
+
+  # =========================
+  # Broker 2 - Votante
+  # =========================
+  kafka2:
+    image: angahez/kafka-broker
+    container_name: kafka2
+    hostname: kafka2
+    ports:
+      - "19093:19093"
+    environment:
+      KAFKA_CLUSTER_ID: kafka-lab-001
+      KAFKA_NODE_ID: 2
+      KAFKA_CONTROLLER: "true"
+
+      KAFKA_INTERNAL_PORT: 9092
+      KAFKA_EXTERNAL_PORT: 19093
+      KAFKA_CONTROLLER_PORT: 9093
+
+      KAFKA_HOST_INTERNAL: kafka2
+      KAFKA_HOST_EXTERNAL: localhost
+
+      KAFKA_QUORUM_VOTERS: "1@kafka1:9093,2@kafka2:9093,3@kafka3:9093"
+    depends_on:
+      - kafka1
+
+  # =========================
+  # Broker 3 - Votante
+  # =========================
+  kafka3:
+    image: angahez/kafka-broker
+    container_name: kafka3
+    hostname: kafka3
+    ports:
+      - "19094:19094"
+    environment:
+      KAFKA_CLUSTER_ID: kafka-lab-001
+      KAFKA_NODE_ID: 3
+      KAFKA_CONTROLLER: "true"
+
+      KAFKA_INTERNAL_PORT: 9092
+      KAFKA_EXTERNAL_PORT: 19094
+      KAFKA_CONTROLLER_PORT: 9093
+
+      KAFKA_HOST_INTERNAL: kafka3
+      KAFKA_HOST_EXTERNAL: localhost
+
+      KAFKA_QUORUM_VOTERS: "1@kafka1:9093,2@kafka2:9093,3@kafka3:9093"
+    depends_on:
+      - kafka1
+      - kafka2
+
+  # =========================
+  # Broker 4 - No votante
+  # =========================
+  kafka4:
+    image: angahez/kafka-broker
+    container_name: kafka4
+    hostname: kafka4
+    ports:
+      - "19095:19095"
+    environment:
+      KAFKA_CLUSTER_ID: kafka-lab-001
+      KAFKA_NODE_ID: 4
+      KAFKA_CONTROLLER: "false"
+
+      KAFKA_INTERNAL_PORT: 9092
+      KAFKA_EXTERNAL_PORT: 19095
+
+      KAFKA_HOST_INTERNAL: kafka4
+      KAFKA_HOST_EXTERNAL: localhost
+
+      KAFKA_QUORUM_VOTERS: "1@kafka1:9093,2@kafka2:9093,3@kafka3:9093"
+    depends_on:
+      - kafka1
+      - kafka2
+      - kafka3
+
+  # =========================
+  # Kafdrop (opcional)
+  # =========================
+  kafdrop:
+    image: obsidiandynamics/kafdrop:latest
+    container_name: kafdrop
+    ports:
+      - "9000:9000"
+    environment:
+      KAFKA_BROKERCONNECT: "kafka1:9092,kafka2:9092,kafka3:9092,kafka4:9092"
+      JVM_OPTS: "-Xms32M -Xmx64M"
+    depends_on:
+      - kafka1
+      - kafka2
+      - kafka3
+      - kafka4
+
+
+  # =========================
+  # Jupyter (opcional)
+  # =========================
+  jupyter:
+    image: jupyter/base-notebook:latest
+    container_name: jupyter
+    environment:
+      KAFKA_BROKERS: "kafka1:9092,kafka2:9092,kafka3:9092,kafka4:9092"
+    ports:
+      - "8888:8888"
+    command: start-notebook.sh --NotebookApp.token=''
