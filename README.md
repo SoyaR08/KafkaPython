@@ -1,6 +1,5 @@
 # Trabajo de Apache Kafka
-## Por: Rafael Navarro Gómez y Mario Prada Herruzo
-
+## Por: [SoyaR08](https://github.com/SoyaR08) y [Marioph03](https://github.com/Marioph03)
 **Advertencia, este proyecto ha sido desarrollado completamente usando un entorno virtual de python, se recomienda encarecidamente que se active para evitar problemas**
 
 ```powershell
